@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Patient Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('doctors') }}" class="sidebar-link">
+                <i class="fas fa-user-md"></i> View Doctors
+            </a>
+            <a href="{{ url_for('my_appointments') }}" class="sidebar-link active">
+                <i class="fas fa-calendar-alt"></i> My Appointments
+            </a>
+            <a href="{{ url_for('my_bills') }}" class="sidebar-link">
+                <i class="fas fa-file-invoice-dollar"></i> My Bills
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <h2 class="mb-4">My Appointments</h2>
+            
+            {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Appointment ID</th>
+                                <th>Doctor</th>
+                                <th>Specialization</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in appointments %}
+                            <tr>
+                                <td>{{ appt.appointment_id }}</td>
+                                <td>Dr. {{ appt.doctor.first_name }} {{ appt.doctor.last_name }}</td>
+                                <td>{{ appt.doctor.specialization }}</td>
+                                <td>{{ appt.appointment_date }}</td>
+                                <td>{{ appt.appointment_time }}</td>
+                                <td>{{ appt.reason[:50] }}{% if appt.reason|length > 50 %}...{% endif %}</td>
+                                <td>
+                                    <span class="status-badge status-{{ appt.status }}">
+                                        {{ appt.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if appt.status == 'scheduled' %}
+                                    <a href="{{ url_for('cancel_appointment', appointment_id=appt.id) }}" 
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                        Cancel
+                                    </a>
+                                    {% elif appt.status == 'completed' %}
+                                    <a href="{{ url_for('view_medical_record', record_id=appt.medical_records[0].id) if appt.medical_records else '#' }}" 
+                                       class="btn btn-sm btn-info">
+                                        View Record
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> You don't have any appointments yet. 
+                    <a href="{{ url_for('doctors') }}">Book your first appointment!</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

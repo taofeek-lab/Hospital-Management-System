@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Doctors - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Admin Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin_patients') }}" class="sidebar-link">
+                <i class="fas fa-users"></i> Patients
+            </a>
+            <a href="{{ url_for('admin_doctors') }}" class="sidebar-link active">
+                <i class="fas fa-user-md"></i> Doctors
+            </a>
+            <a href="{{ url_for('admin_appointments') }}" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i> Appointments
+            </a>
+            <a href="{{ url_for('admin_bills') }}" class="sidebar-link">
+                <i class="fas fa-file-invoice-dollar"></i> Bills
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Manage Doctors</h2>
+                <a href="{{ url_for('admin_add_doctor') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Doctor
+                </a>
+            </div>
+            
+            {% if doctors %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Doctor ID</th>
+                                <th>Name</th>
+                                <th>Specialization</th>
+                                <th>Qualification</th>
+                                <th>Experience</th>
+                                <th>Fee</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in doctors %}
+                            <tr>
+                                <td>{{ doctor.doctor_id }}</td>
+                                <td>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</td>
+                                <td>{{ doctor.specialization }}</td>
+                                <td>{{ doctor.qualification or 'N/A' }}</td>
+                                <td>{{ doctor.experience or 0 }} years</td>
+                                <td>${{ "%.2f"|format(doctor.consultation_fee) }}</td>
+                                <td>
+                                    {% if doctor.is_available %}
+                                    <span class="badge bg-success">Available</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Unavailable</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No doctors added yet. 
+                    <a href="{{ url_for('admin_add_doctor') }}">Add a doctor now!</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

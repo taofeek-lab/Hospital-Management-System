@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}My Bills - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Patient Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('doctors') }}" class="sidebar-link">
+                <i class="fas fa-user-md"></i> View Doctors
+            </a>
+            <a href="{{ url_for('my_appointments') }}" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i> My Appointments
+            </a>
+            <a href="{{ url_for('my_bills') }}" class="sidebar-link active">
+                <i class="fas fa-file-invoice-dollar"></i> My Bills
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <h2 class="mb-4">My Bills</h2>
+            
+            {% if bills %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Bill ID</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Discount</th>
+                                <th>Tax</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bill in bills %}
+                            <tr>
+                                <td>{{ bill.bill_id }}</td>
+                                <td>{{ bill.description }}</td>
+                                <td>${{ "%.2f"|format(bill.amount) }}</td>
+                                <td>${{ "%.2f"|format(bill.discount) }}</td>
+                                <td>${{ "%.2f"|format(bill.tax) }}</td>
+                                <td><strong>${{ "%.2f"|format(bill.total_amount) }}</strong></td>
+                                <td>
+                                    <span class="status-badge status-{{ bill.status }}">
+                                        {{ bill.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td>{{ bill.created_at.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Summary -->
+                {% set total_pending = bills|selectattr('status', 'equalto', 'pending')|sum(attribute='total_amount') %}
+                {% set total_paid = bills|selectattr('status', 'equalto', 'paid')|sum(attribute='total_amount') %}
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body">
+                                <h5>Pending Amount</h5>
+                                <h3>${{ "%.2f"|format(total_pending) }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5>Paid Amount</h5>
+                                <h3>${{ "%.2f"|format(total_paid) }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> You don't have any bills yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

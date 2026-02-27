@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Patient Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('doctors') }}" class="sidebar-link">
+                <i class="fas fa-user-md"></i> View Doctors
+            </a>
+            <a href="{{ url_for('my_appointments') }}" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i> My Appointments
+            </a>
+            <a href="{{ url_for('my_bills') }}" class="sidebar-link">
+                <i class="fas fa-file-invoice-dollar"></i> My Bills
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <h2 class="mb-4">Welcome, {{ patient.first_name }} {{ patient.last_name }}!</h2>
+            
+            <!-- Patient Info Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-user"></i> Patient Information
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Patient ID:</strong> {{ patient.patient_id }}</p>
+                            <p><strong>Name:</strong> {{ patient.first_name }} {{ patient.last_name }}</p>
+                            <p><strong>Date of Birth:</strong> {{ patient.date_of_birth }}</p>
+                            <p><strong>Gender:</strong> {{ patient.gender|capitalize }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Phone:</strong> {{ patient.phone }}</p>
+                            <p><strong>Email:</strong> {{ patient.email }}</p>
+                            <p><strong>Blood Type:</strong> {{ patient.blood_type or 'Not specified' }}</p>
+                            <p><strong>Address:</strong> {{ patient.address or 'Not specified' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <a href="{{ url_for('doctors') }}" class="btn btn-primary">
+                                <i class="fas fa-calendar-plus"></i> Book Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <a href="{{ url_for('my_appointments') }}" class="btn btn-info">
+                                <i class="fas fa-list"></i> View Appointments
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <a href="{{ url_for('my_bills') }}" class="btn btn-success">
+                                <i class="fas fa-file-invoice-dollar"></i> View Bills
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Upcoming Appointments -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-calendar-alt"></i> Upcoming Appointments
+                </div>
+                <div class="card-body">
+                    {% if appointments %}
+                        {% set upcoming = appointments|selectattr('appointment_date', '>=', 'now'|date)|list %}
+                        {% if upcoming %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Appointment ID</th>
+                                        <th>Doctor</th>
+                                        <th>Date & Time</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appt in upcoming[:3] %}
+                                    <tr>
+                                        <td>{{ appt.appointment_id }}</td>
+                                        <td>Dr. {{ appt.doctor.first_name }} {{ appt.doctor.last_name }}</td>
+                                        <td>{{ appt.appointment_date }} at {{ appt.appointment_time }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ appt.status }}">
+                                                {{ appt.status|capitalize }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if appt.status == 'scheduled' %}
+                                            <a href="{{ url_for('cancel_appointment', appointment_id=appt.id) }}" 
+                                               class="btn btn-sm btn-danger"
+                                               onclick="return confirm('Are you sure?')">Cancel</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No upcoming appointments. <a href="{{ url_for('doctors') }}">Book one now!</a></p>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted">No appointments yet. <a href="{{ url_for('doctors') }}">Book your first appointment!</a></p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Pending Bills -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-file-invoice-dollar"></i> Pending Bills
+                </div>
+                <div class="card-body">
+                    {% if bills %}
+                        {% set pending = bills|selectattr('status', 'equalto', 'pending')|list %}
+                        {% if pending %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Bill ID</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for bill in pending[:3] %}
+                                    <tr>
+                                        <td>{{ bill.bill_id }}</td>
+                                        <td>{{ bill.description }}</td>
+                                        <td>${{ "%.2f"|format(bill.total_amount) }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ bill.status }}">
+                                                {{ bill.status|capitalize }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-success"><i class="fas fa-check-circle"></i> All bills are paid!</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted">No bills yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

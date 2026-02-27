@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Appointments - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Admin Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin_patients') }}" class="sidebar-link">
+                <i class="fas fa-users"></i> Patients
+            </a>
+            <a href="{{ url_for('admin_doctors') }}" class="sidebar-link">
+                <i class="fas fa-user-md"></i> Doctors
+            </a>
+            <a href="{{ url_for('admin_appointments') }}" class="sidebar-link active">
+                <i class="fas fa-calendar-alt"></i> Appointments
+            </a>
+            <a href="{{ url_for('admin_bills') }}" class="sidebar-link">
+                <i class="fas fa-file-invoice-dollar"></i> Bills
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <h2 class="mb-4">Manage Appointments</h2>
+            
+            {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Appointment ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in appointments %}
+                            <tr>
+                                <td>{{ appt.appointment_id }}</td>
+                                <td>{{ appt.patient.first_name }} {{ appt.patient.last_name }}</td>
+                                <td>Dr. {{ appt.doctor.first_name }} {{ appt.doctor.last_name }}</td>
+                                <td>{{ appt.appointment_date }}</td>
+                                <td>{{ appt.appointment_time }}</td>
+                                <td>{{ appt.reason[:50] }}{% if appt.reason|length > 50 %}...{% endif %}</td>
+                                <td>
+                                    <span class="status-badge status-{{ appt.status }}">
+                                        {{ appt.status|capitalize }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No appointments scheduled yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

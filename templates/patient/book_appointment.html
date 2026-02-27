@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Patient Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('doctors') }}" class="sidebar-link">
+                <i class="fas fa-user-md"></i> View Doctors
+            </a>
+            <a href="{{ url_for('my_appointments') }}" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i> My Appointments
+            </a>
+            <a href="{{ url_for('my_bills') }}" class="sidebar-link">
+                <i class="fas fa-file-invoice-dollar"></i> My Bills
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <h2 class="mb-4">Book Appointment</h2>
+            
+            <!-- Doctor Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-user-md"></i> Doctor Information
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h5>
+                            <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+                            <p><strong>Qualification:</strong> {{ doctor.qualification or 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Experience:</strong> {{ doctor.experience or 0 }} years</p>
+                            <p><strong>Consultation Fee:</strong> ${{ "%.2f"|format(doctor.consultation_fee) }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Booking Form -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-calendar-plus"></i> Schedule Appointment
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="appointment_date" class="form-label">Select Date *</label>
+                            <select class="form-select" id="appointment_date" name="appointment_date" required>
+                                <option value="">Choose a date</option>
+                                {% for d in available_dates %}
+                                <option value="{{ d }}">{{ d.strftime('%A, %B %d, %Y') }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="appointment_time" class="form-label">Select Time *</label>
+                            <select class="form-select" id="appointment_time" name="appointment_time" required>
+                                <option value="">Choose a time</option>
+                                <option value="09:00">09:00 AM</option>
+                                <option value="09:30">09:30 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="10:30">10:30 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="11:30">11:30 AM</option>
+                                <option value="14:00">02:00 PM</option>
+                                <option value="14:30">02:30 PM</option>
+                                <option value="15:00">03:00 PM</option>
+                                <option value="15:30">03:30 PM</option>
+                                <option value="16:00">04:00 PM</option>
+                                <option value="16:30">04:30 PM</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="reason" class="form-label">Reason for Visit *</label>
+                            <textarea class="form-control" id="reason" name="reason" rows="4" required 
+                                placeholder="Please describe your symptoms or reason for the appointment..."></textarea>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Note:</strong> A consultation fee of ${{ "%.2f"|format(doctor.consultation_fee) }} will be charged after your appointment.
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check"></i> Confirm Booking
+                            </button>
+                            <a href="{{ url_for('doctors') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Doctors
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

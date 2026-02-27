@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}My Patients - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Doctor Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('doctor_patients') }}" class="sidebar-link active">
+                <i class="fas fa-users"></i> My Patients
+            </a>
+            <a href="{{ url_for('doctor_appointments') }}" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i> Appointments
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <h2 class="mb-4">My Patients</h2>
+            
+            {% if patients %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Phone</th>
+                                <th>Blood Type</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients %}
+                            <tr>
+                                <td>{{ patient.patient_id }}</td>
+                                <td>{{ patient.first_name }} {{ patient.last_name }}</td>
+                                <td>
+                                    {% if patient.date_of_birth %}
+                                        {{ (date.today() - patient.date_of_birth).days // 365 }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ patient.gender|capitalize }}</td>
+                                <td>{{ patient.phone }}</td>
+                                <td>{{ patient.blood_type or 'N/A' }}</td>
+                                <td>
+                                    <a href="{{ url_for('add_medical_record', patient_id=patient.id) }}" 
+                                       class="btn btn-sm btn-primary">
+                                        <i class="fas fa-file-medical"></i> Add Record
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> You haven't had any patients yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

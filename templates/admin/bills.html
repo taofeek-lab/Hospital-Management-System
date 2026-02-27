@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Bills - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <h5 class="mb-4">Admin Menu</h5>
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin_patients') }}" class="sidebar-link">
+                <i class="fas fa-users"></i> Patients
+            </a>
+            <a href="{{ url_for('admin_doctors') }}" class="sidebar-link">
+                <i class="fas fa-user-md"></i> Doctors
+            </a>
+            <a href="{{ url_for('admin_appointments') }}" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i> Appointments
+            </a>
+            <a href="{{ url_for('admin_bills') }}" class="sidebar-link active">
+                <i class="fas fa-file-invoice-dollar"></i> Bills
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Manage Bills</h2>
+                <a href="{{ url_for('admin_create_bill') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Bill
+                </a>
+            </div>
+            
+            {% if bills %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Bill ID</th>
+                                <th>Patient</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bill in bills %}
+                            <tr>
+                                <td>{{ bill.bill_id }}</td>
+                                <td>{{ bill.patient.first_name }} {{ bill.patient.last_name }}</td>
+                                <td>{{ bill.description[:50] }}{% if bill.description|length > 50 %}...{% endif %}</td>
+                                <td>${{ "%.2f"|format(bill.amount) }}</td>
+                                <td><strong>${{ "%.2f"|format(bill.total_amount) }}</strong></td>
+                                <td>
+                                    <span class="status-badge status-{{ bill.status }}">
+                                        {{ bill.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td>{{ bill.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if bill.status == 'pending' %}
+                                    <form method="POST" action="{{ url_for('admin_update_bill', bill_id=bill.id) }}" class="d-inline">
+                                        <input type="hidden" name="status" value="paid">
+                                        <input type="hidden" name="payment_method" value="cash">
+                                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Mark as paid?')">
+                                            Mark Paid
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Summary -->
+                {% set total_pending = bills|selectattr('status', 'equalto', 'pending')|sum(attribute='total_amount') %}
+                {% set total_paid = bills|selectattr('status', 'equalto', 'paid')|sum(attribute='total_amount') %}
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body">
+                                <h5>Total Pending</h5>
+                                <h3>${{ "%.2f"|format(total_pending) }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5>Total Collected</h5>
+                                <h3>${{ "%.2f"|format(total_paid) }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No bills created yet. 
+                    <a href="{{ url_for('admin_create_bill') }}">Create the first bill!</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
